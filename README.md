@@ -108,14 +108,15 @@ Note that all concurrency dispatch is lying on your shoulders.
 
 ## Benchmarks
 
-One line, `2018-07-28T21:10:45Z 17522 Brighton 20 25.6`, into a struct with `time.Time`, `uint16`, `string`, `uint8` and `float32` fields. `ParseRE` fills the same struct with `regexp.FindStringSubmatch` and `strconv`. Apple M5 Max, Go 1.26.8, `go test -bench . -benchmem -count 3`, median of 3.
+One line, `2018-07-28T21:10:45Z 17522 Brighton 20 25.6`, into a struct with `time.Time`, `uint16`, `string`, `uint8` and `float32` fields. `ParseRE` fills the same struct with `regexp.FindStringSubmatch` and `strconv`. `ParseNginx` parses the line from the Usage example: `"` as the token separator, raw fields, a custom time layout. Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs.
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| Parse | 175.6 ns | 0 | 0 |
-| ParseWithoutTime | 120.7 ns | 0 | 0 |
-| ParseRE | 682.4 ns | 192 | 2 |
-| ParseREWithoutTime | 538.5 ns | 281 | 6 |
+| Parse | 101.9 ns | 0 | 0 |
+| ParseWithoutTime | 65.9 ns | 0 | 0 |
+| ParseRE | 347.9 ns | 192 | 2 |
+| ParseREWithoutTime | 272.2 ns | 281 | 6 |
+| ParseNginx | 462.6 ns | 16 | 1 |
 
 `hunkee_bench_test.go` and `bench_extended_test.go` also measure field count, field types, line length and concurrent parsers.
 
