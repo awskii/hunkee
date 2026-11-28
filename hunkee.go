@@ -102,10 +102,8 @@ func (p *Parser) SetCommentPrefix(pref string) {
 	p.mapper.prefixActive = true
 }
 
-// SetWorkersAmount increases amount of workers from current value (10 by default)
-// up to provided value
+// Deprecated: SetWorkersAmount has no effect. ParseLine has no limit on concurrent calls.
 func (p *Parser) SetWorkersAmount(amount int) {
-	p.mapper.gainWorkers(amount)
 }
 
 // SetTokenSeparator receives byte which will be before token and right after it

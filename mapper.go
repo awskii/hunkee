@@ -17,11 +17,10 @@ type mapper struct {
 	// no mutexes because we write to fields and tokenSeq
 	// only once when building up structure
 	fields       map[string]*field
-	tokensSeq    []string
+	seq          []*field
 	tokenSep     byte   // byte which stead before and right after each token
 	comPrefix    string // skip line if line has such prefix
 	prefixActive bool   // if false, prefix check will be disabled
-	workerPool   *pool
 }
 
 type fieldType int
@@ -85,23 +84,15 @@ func initMapper(format string, to interface{}) (*mapper, error) {
 		fields[tokens[i].name].name = tokens[i].name
 	}
 
-	return &mapper{
-		fields:     fields,
-		tokensSeq:  tokenSeq,
-		workerPool: initPool(10),
-	}, nil
-}
-
-func (m *mapper) aquireWorker() *worker {
-	return m.workerPool.get(m)
-}
-
-func (m *mapper) gainWorkers(upTo int) {
-	final := upTo - m.workerPool.size
-	for i := 0; i < final; i++ {
-		m.workerPool.free <- new(worker)
+	seq := make([]*field, len(tokenSeq))
+	for i, tag := range tokenSeq {
+		seq[i] = fields[tag]
 	}
-	m.workerPool.size = upTo
+
+	return &mapper{
+		fields: fields,
+		seq:    seq,
+	}, nil
 }
 
 // raw returns raw field of passed in arg
@@ -115,10 +106,6 @@ func (m *mapper) raw(normal *field) *field {
 
 func (m *mapper) getField(tag string) *field {
 	return m.fields[tag]
-}
-
-func (m *mapper) writeField(tag string, f *field) {
-	m.fields[tag] = f
 }
 
 func determineType(v interface{}) (ftype fieldType) {
