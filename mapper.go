@@ -18,7 +18,8 @@ type mapper struct {
 	// only once when building up structure
 	fields       map[string]*field
 	seq          []*field
-	tokenSep     byte   // byte which stead before and right after each token
+	tokenSep     byte // byte which stead before and right after each token
+	sepCutset    string
 	comPrefix    string // skip line if line has such prefix
 	prefixActive bool   // if false, prefix check will be disabled
 }
@@ -90,8 +91,9 @@ func initMapper(format string, to interface{}) (*mapper, error) {
 	}
 
 	return &mapper{
-		fields: fields,
-		seq:    seq,
+		fields:    fields,
+		seq:       seq,
+		sepCutset: "\x00",
 	}, nil
 }
 

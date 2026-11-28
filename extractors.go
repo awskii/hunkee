@@ -68,7 +68,7 @@ func (p *Parser) parseLine(line string, dest interface{}) (err error) {
 			continue
 		}
 
-		token = strings.Trim(strings.TrimSpace(token), string(p.mapper.tokenSep))
+		token = strings.Trim(strings.TrimSpace(token), p.mapper.sepCutset)
 
 		if debug {
 			log.Printf("Field: %q Token: %q Pos:[%d:%d] HasRaw: %t TimeOption: %#+v\n",
