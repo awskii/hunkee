@@ -239,10 +239,10 @@ func TestParseLineReal(t *testing.T) {
 	}
 	if s.RQHeaderUserAgent != "saelmon" {
 		t.Errorf("user_agent was not parsed properly: %q != %q",
-			s.RQHeaderUserAgent, "salemon")
+			s.RQHeaderUserAgent, "saelmon")
 	}
 	if s.ServerToClientBytesSent != 207957 {
-		t.Errorf("bytes_sent was not parsed properly: %q != %q",
+		t.Errorf("bytes_sent was not parsed properly: %d != %d",
 			s.ServerToClientBytesSent, 207957)
 	}
 	if s.ServerToClientBytesSentRaw != "207957" {
@@ -253,7 +253,7 @@ func TestParseLineReal(t *testing.T) {
 		t.Errorf("scheme was not parsed properly: %q != %q", s.HTTPScheme, "https")
 	}
 	if s.RQHeaderHost != "di.gcdn.co" {
-		t.Errorf("host was not parsed properly: %q != %q", s.HTTPScheme, "di.gcdn.co")
+		t.Errorf("host was not parsed properly: %q != %q", s.RQHeaderHost, "di.gcdn.co")
 	}
 	if s.RQLength != 88 {
 		t.Errorf("request_length was not parsed properly: %d != %d", s.RQLength, 88)
