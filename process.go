@@ -13,7 +13,7 @@ import (
 // processField gets token and parse it into corresponded type and puts into 'final' value
 func (m *mapper) processField(field *field, final reflect.Value, token string) error {
 	v := final.FieldByIndex(field.index)
-	if v.Kind() == reflect.Ptr && v.IsNil() {
+	if v.Kind() == reflect.Ptr && v.IsNil() && field.ftype != typeURL {
 		// Allocate memory
 		v.Set(reflect.New(deref(v.Type())))
 	}
@@ -32,6 +32,26 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 		if field.reflectKind == reflect.String {
 			v.SetString(token)
 		}
+		return nil
+	}
+
+	switch field.ftype {
+	case typeDuration:
+		if token == "" {
+			v.SetInt(0)
+			return nil
+		}
+		if err := parseStringToStruct(v, token, field); err != nil {
+			return fmt.Errorf("field: %s parse: %s", field.name, err)
+		}
+		return nil
+	case typeTime, typeURL:
+		if err := parseStringToStruct(v, token, field); err != nil {
+			return fmt.Errorf("field: %s parse: %s", field.name, err)
+		}
+		return nil
+	case typeIP:
+		v.SetBytes(net.ParseIP(token))
 		return nil
 	}
 
@@ -62,17 +82,8 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 			return fmt.Errorf("field: %s parse: %s", field.name, err)
 		}
 		v.SetFloat(fl64)
-	case reflect.Struct:
-		if err := parseStringToStruct(v, token, field); err != nil {
-			return fmt.Errorf("field: %s parse: %s", field.name, err)
-		}
 	default:
-		if field.ftype == typeIP {
-			ip := net.ParseIP(token)
-			v.Set(reflect.ValueOf(ip))
-		} else {
-			return fmt.Errorf("type %+v is not supported", field)
-		}
+		return fmt.Errorf("type %+v is not supported", field)
 	}
 
 	return nil
@@ -153,13 +164,21 @@ func parseStringToStruct(v reflect.Value, token string, field *field) (err error
 		if err != nil {
 			return err
 		}
-		v.Set(reflect.ValueOf(u))
+		if v.Kind() == reflect.Ptr {
+			*v.Addr().Interface().(**url.URL) = u
+		} else {
+			*v.Addr().Interface().(*url.URL) = *u
+		}
 	case typeDuration:
 		d, err := time.ParseDuration(token)
 		if err != nil {
-			return err
+			ns, nsErr := strconv.ParseInt(token, 10, 64)
+			if nsErr != nil {
+				return err
+			}
+			d = time.Duration(ns)
 		}
-		v.Set(reflect.ValueOf(d))
+		v.SetInt(int64(d))
 	default:
 		return fmt.Errorf("type %s is not supported: ftype: %d name: %s", field.reflectType, field.ftype, field.name)
 	}
