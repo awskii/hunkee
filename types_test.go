@@ -81,3 +81,18 @@ func TestParseLineDurationCompat(t *testing.T) {
 		t.Fatal("expected an error for an invalid duration")
 	}
 }
+
+func TestParseLineRawOnlyField(t *testing.T) {
+	t.Parallel()
+
+	var s struct {
+		IDRaw string `hunk:"id_raw"`
+	}
+	p, err := NewParser(":id", &s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.ParseLine("5", &s); err == nil {
+		t.Fatal("expected an error for a tag with only a raw field")
+	}
+}

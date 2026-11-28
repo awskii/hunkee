@@ -12,6 +12,9 @@ import (
 
 // processField gets token and parse it into corresponded type and puts into 'final' value
 func (m *mapper) processField(field *field, final reflect.Value, token string) error {
+	if len(field.index) == 0 {
+		return fmt.Errorf("type %+v is not supported", field)
+	}
 	v := final.Field(field.index[0])
 	if v.Kind() == reflect.Ptr && v.IsNil() && field.ftype != typeURL {
 		// Allocate memory
