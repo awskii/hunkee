@@ -20,11 +20,10 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 
 	// set raw value
 	if field.hasRaw {
-		raw := m.raw(field)
-		if raw == nil {
+		if field.raw == nil {
 			panic(fmt.Sprintf("%s field should have raw field, but it's not provided", field.name))
 		}
-		final.Field(raw.index[0]).Set(reflect.ValueOf(token))
+		final.Field(field.raw.index[0]).SetString(token)
 	}
 
 	// nothing to process, but if it's string, we should set token to the field

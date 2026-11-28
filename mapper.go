@@ -48,7 +48,8 @@ type field struct {
 	reflectValue reflect.Value
 	name         string // field key
 	hasRaw       bool   // signals that corresponded field has raw field too
-	position     int    // numeric position of token in format string
+	raw          *field
+	position     int // numeric position of token in format string
 	timeOptions  *TimeOption
 }
 
@@ -85,16 +86,19 @@ func initMapper(format string, to interface{}) (*mapper, error) {
 		fields[tokens[i].name].name = tokens[i].name
 	}
 
-	seq := make([]*field, len(tokenSeq))
-	for i, tag := range tokenSeq {
-		seq[i] = fields[tag]
-	}
-
-	return &mapper{
+	m := &mapper{
 		fields:    fields,
-		seq:       seq,
+		seq:       make([]*field, len(tokenSeq)),
 		sepCutset: "\x00",
-	}, nil
+	}
+	for i, tag := range tokenSeq {
+		f := fields[tag]
+		if f.hasRaw {
+			f.raw = m.raw(f)
+		}
+		m.seq[i] = f
+	}
+	return m, nil
 }
 
 // raw returns raw field of passed in arg
