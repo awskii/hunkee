@@ -93,22 +93,13 @@ func initMapper(format string, to interface{}) (*mapper, error) {
 	}
 	for i, tag := range tokenSeq {
 		f := fields[tag]
-		if f.hasRaw {
-			f.raw = m.raw(f)
-		}
+		f.raw = fields[tag+"_raw"]
 		m.seq[i] = f
 	}
 	return m, nil
 }
 
 // raw returns raw field of passed in arg
-func (m *mapper) raw(normal *field) *field {
-	f, ok := m.fields[normal.name+"_raw"]
-	if !ok {
-		return nil
-	}
-	return f
-}
 
 var (
 	timeType     = reflect.TypeOf(time.Time{})

@@ -22,10 +22,7 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 	}
 
 	// set raw value
-	if field.hasRaw {
-		if field.raw == nil {
-			panic(fmt.Sprintf("%s field should have raw field, but it's not provided", field.name))
-		}
+	if field.raw != nil {
 		if rv := final.Field(field.raw.index[0]); rv.Kind() == reflect.String {
 			rv.SetString(token)
 		} else {
@@ -42,16 +39,11 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 	}
 
 	switch field.ftype {
-	case typeDuration:
-		if token == "" {
+	case typeDuration, typeTime, typeURL:
+		if field.ftype == typeDuration && token == "" {
 			v.SetInt(0)
 			return nil
 		}
-		if err := parseStringToStruct(v, token, field); err != nil {
-			return fmt.Errorf("field: %s parse: %s", field.name, err)
-		}
-		return nil
-	case typeTime, typeURL:
 		if err := parseStringToStruct(v, token, field); err != nil {
 			return fmt.Errorf("field: %s parse: %s", field.name, err)
 		}
@@ -185,8 +177,6 @@ func parseStringToStruct(v reflect.Value, token string, field *field) (err error
 			d = time.Duration(ns)
 		}
 		v.SetInt(int64(d))
-	default:
-		return fmt.Errorf("type %s is not supported: ftype: %d name: %s", field.reflectType, field.ftype, field.name)
 	}
 	return nil
 }

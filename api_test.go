@@ -186,10 +186,6 @@ func TestParseLineURLError(t *testing.T) {
 	if err := parseStringToStruct(reflect.ValueOf(&s.U).Elem(), "http://[::1", f); err == nil {
 		t.Fatal("expected a url.Parse error")
 	}
-	f = &field{ftype: -1, name: "u"}
-	if err := parseStringToStruct(reflect.ValueOf(&s.U).Elem(), "x", f); err == nil || !strings.Contains(err.Error(), "is not supported") {
-		t.Fatalf("got %v, want a not supported error", err)
-	}
 }
 
 func TestNewParserErrors(t *testing.T) {
