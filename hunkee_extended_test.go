@@ -359,7 +359,7 @@ func TestParseLine_SeparatorInsideQuotedValues(t *testing.T) {
 
 // TestParseLine_ConcurrentAccess spawns multiple goroutines calling ParseLine
 // on the same Parser instance with individual structs. Run with -race to detect
-// data races in the worker pool.
+// data races in shared parser state.
 func TestParseLine_ConcurrentAccess(t *testing.T) {
 	type entry struct {
 		ID   int    `hunk:"id"`

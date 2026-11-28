@@ -243,12 +243,12 @@ func TestMapperRaw(t *testing.T) {
 		t.Fatalf("Mapper initialization over %q should be finished without error, but have: %s", tef, err)
 	}
 
-	f := m.raw(m.getField("id"))
+	f := m.raw(m.fields["id"])
 	if f == nil {
 		t.Error("expected non-nil _raw value, have nil")
 	}
 
-	f = m.raw(m.getField("name"))
+	f = m.raw(m.fields["name"])
 	if f != nil {
 		t.Error("unexpected non-nil _raw value, want nil")
 	}

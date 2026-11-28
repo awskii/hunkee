@@ -300,7 +300,7 @@ func TestProcessFieldInt(t *testing.T) {
 		is string = fmt.Sprintf("%d", i)
 	)
 
-	err = m.processField(m.getField("i"), reflect.Indirect(reflect.ValueOf(s)), is)
+	err = m.processField(m.fields["i"], reflect.Indirect(reflect.ValueOf(s)), is)
 	if err != nil {
 		t.Error(err)
 	}
@@ -311,7 +311,7 @@ func TestProcessFieldInt(t *testing.T) {
 		t.Errorf("bad value present in _raw field, expect %s, got %s", is, s.Ir)
 	}
 
-	err = m.processField(m.getField("i"), reflect.Indirect(reflect.ValueOf(s)), "924.1")
+	err = m.processField(m.fields["i"], reflect.Indirect(reflect.ValueOf(s)), "924.1")
 	if err == nil {
 		t.Error("expected parsing error while parse bad int64 value, got nil")
 	}
@@ -337,7 +337,7 @@ func TestProcessFieldUint(t *testing.T) {
 	}
 
 	var ui uint64 = 924
-	err = m.processField(m.getField("ui"), reflect.Indirect(reflect.ValueOf(s)), fmt.Sprintf("%d", ui))
+	err = m.processField(m.fields["ui"], reflect.Indirect(reflect.ValueOf(s)), fmt.Sprintf("%d", ui))
 	if err != nil {
 		t.Error(err)
 	}
@@ -345,7 +345,7 @@ func TestProcessFieldUint(t *testing.T) {
 		t.Errorf("uint was parsed wrong, expect %d, got %d", ui, s.I)
 	}
 
-	err = m.processField(m.getField("ui"), reflect.Indirect(reflect.ValueOf(s)), "-1")
+	err = m.processField(m.fields["ui"], reflect.Indirect(reflect.ValueOf(s)), "-1")
 	if err == nil {
 		t.Error("expected parsing error while parse bad uint64 value, got nil")
 	}
@@ -372,7 +372,7 @@ func TestProcessFieldBool(t *testing.T) {
 		t.Error(err)
 	}
 
-	err = m.processField(m.getField("b"), reflect.Indirect(reflect.ValueOf(s)), "true")
+	err = m.processField(m.fields["b"], reflect.Indirect(reflect.ValueOf(s)), "true")
 	if err != nil {
 		t.Error(err)
 	}
@@ -383,7 +383,7 @@ func TestProcessFieldBool(t *testing.T) {
 		t.Errorf("bad raw value for bool: %s, want %s", s.Br, "true")
 	}
 
-	err = m.processField(m.getField("b"), reflect.Indirect(reflect.ValueOf(s)), "ftrue")
+	err = m.processField(m.fields["b"], reflect.Indirect(reflect.ValueOf(s)), "ftrue")
 	if err == nil {
 		t.Error("expected parsing error while parse bad boolean value, got nil")
 	}
@@ -404,7 +404,7 @@ func TestProcessFieldFloat(t *testing.T) {
 	}
 
 	var f float32 = 32.1684
-	err = m.processField(m.getField("f"), reflect.Indirect(reflect.ValueOf(s)), fmt.Sprintf("%f", f))
+	err = m.processField(m.fields["f"], reflect.Indirect(reflect.ValueOf(s)), fmt.Sprintf("%f", f))
 	if err != nil {
 		t.Error(err)
 	}
@@ -412,7 +412,7 @@ func TestProcessFieldFloat(t *testing.T) {
 		t.Errorf("bool was parsed wrong, expect %f, got %f", 32.1684, s.F)
 	}
 
-	err = m.processField(m.getField("f"), reflect.Indirect(reflect.ValueOf(s)), "32.123.1")
+	err = m.processField(m.fields["f"], reflect.Indirect(reflect.ValueOf(s)), "32.123.1")
 	if err == nil {
 		t.Error("expected parsing error while parse bad float32 value, got nil")
 	}
@@ -432,7 +432,7 @@ func TestProcessFieldString(t *testing.T) {
 	}
 
 	msg := "some wow message here"
-	err = m.processField(m.getField("s"), reflect.Indirect(reflect.ValueOf(s)), msg)
+	err = m.processField(m.fields["s"], reflect.Indirect(reflect.ValueOf(s)), msg)
 	if err != nil {
 		t.Error(err)
 	}
@@ -455,7 +455,7 @@ func TestProcessFieldNotSupported(t *testing.T) {
 	}
 
 	w := "172.17.254.1"
-	err = m.processField(m.getField("s"), reflect.Indirect(reflect.ValueOf(s)), w)
+	err = m.processField(m.fields["s"], reflect.Indirect(reflect.ValueOf(s)), w)
 	if err == nil {
 		t.Error("expected error of not supported, got nil")
 	}
@@ -476,7 +476,7 @@ func TestProcessFieldIP(t *testing.T) {
 	}
 
 	ip := "241.74.91.45"
-	err = m.processField(m.getField("ip"), reflect.Indirect(reflect.ValueOf(s)), ip)
+	err = m.processField(m.fields["ip"], reflect.Indirect(reflect.ValueOf(s)), ip)
 	if err != nil {
 		t.Error(err)
 	}

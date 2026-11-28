@@ -107,7 +107,7 @@ func TestTimeOption(t *testing.T) {
 	}
 }
 
-func TestSetWorkersAmountHasNoEffect(t *testing.T) {
+func TestSetWorkersAmountIsCallable(t *testing.T) {
 	t.Parallel()
 
 	var s struct {

@@ -14,7 +14,7 @@ import (
 // mapper knows which field associated with tag,
 // current position and token sequence
 type mapper struct {
-	// no mutexes because we write to fields and tokenSeq
+	// no mutexes because we write to fields and seq
 	// only once when building up structure
 	fields       map[string]*field
 	seq          []*field
@@ -110,24 +110,26 @@ func (m *mapper) raw(normal *field) *field {
 	return f
 }
 
-func (m *mapper) getField(tag string) *field {
-	return m.fields[tag]
-}
+var (
+	timeType     = reflect.TypeOf(time.Time{})
+	durationType = reflect.TypeOf(time.Duration(0))
+	ipType       = reflect.TypeOf(net.IP{})
+	urlType      = reflect.TypeOf(url.URL{})
+	urlPtrType   = reflect.TypeOf(&url.URL{})
+)
 
-func determineType(v interface{}) (ftype fieldType) {
-	switch v.(type) {
-	case time.Time:
-		ftype = typeTime
-	case time.Duration:
-		ftype = typeDuration
-	case net.IP:
-		ftype = typeIP
-	case url.URL, *url.URL:
-		ftype = typeURL
-	default:
-		ftype = -1
+func determineType(t reflect.Type) fieldType {
+	switch t {
+	case timeType:
+		return typeTime
+	case durationType:
+		return typeDuration
+	case ipType:
+		return typeIP
+	case urlType, urlPtrType:
+		return typeURL
 	}
-	return
+	return -1
 }
 
 func extractFieldsOnTags(arg interface{}) (map[string]*field, error) {
@@ -160,21 +162,18 @@ func extractFieldsOnTags(arg interface{}) (map[string]*field, error) {
 		}
 
 		// Check if field already indexed
-		if _, ok := index[tag]; ok {
-			index[tag].index = f.Index
-		} else {
-			ftype := determineType(val.Interface())
-			index[tag] = &field{
-				index:        f.Index,
-				ftype:        ftype,
-				reflectValue: val,
-				reflectType:  f.Type,
-				reflectKind:  f.Type.Kind(),
-			}
-
-			if ftype == typeTime {
-				index[tag].timeOptions = DefaultTimeOptions()
-			}
+		fl, ok := index[tag]
+		if !ok {
+			fl = &field{}
+			index[tag] = fl
+		}
+		fl.index = f.Index
+		fl.ftype = determineType(f.Type)
+		fl.reflectValue = val
+		fl.reflectType = f.Type
+		fl.reflectKind = f.Type.Kind()
+		if fl.ftype == typeTime && fl.timeOptions == nil {
+			fl.timeOptions = DefaultTimeOptions()
 		}
 
 		// Set .hasRaw flag to normal (non-raw) tag

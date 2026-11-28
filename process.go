@@ -16,7 +16,7 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 		return fmt.Errorf("type %+v is not supported", field)
 	}
 	v := final.Field(field.index[0])
-	if v.Kind() == reflect.Ptr && v.IsNil() && field.ftype != typeURL {
+	if v.Kind() == reflect.Ptr && v.IsNil() {
 		// Allocate memory
 		v.Set(reflect.New(deref(v.Type())))
 	}
@@ -26,7 +26,11 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 		if field.raw == nil {
 			panic(fmt.Sprintf("%s field should have raw field, but it's not provided", field.name))
 		}
-		final.Field(field.raw.index[0]).SetString(token)
+		if rv := final.Field(field.raw.index[0]); rv.Kind() == reflect.String {
+			rv.SetString(token)
+		} else {
+			rv.Set(reflect.ValueOf(token))
+		}
 	}
 
 	// nothing to process, but if it's string, we should set token to the field
