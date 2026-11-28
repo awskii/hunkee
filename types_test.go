@@ -80,6 +80,15 @@ func TestParseLineDurationCompat(t *testing.T) {
 	if err := p.ParseLine("20x 7", &s); err == nil {
 		t.Fatal("expected an error for an invalid duration")
 	}
+
+	p.SetTokenSeparator('"')
+	s.D = time.Second
+	if err := p.ParseLine(`"" "7"`, &s); err != nil {
+		t.Fatal(err)
+	}
+	if s.D != 0 {
+		t.Fatalf("empty duration token should give 0, got %v", s.D)
+	}
 }
 
 func TestParseLineRawOnlyField(t *testing.T) {
