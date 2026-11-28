@@ -112,11 +112,11 @@ One line, `2018-07-28T21:10:45Z 17522 Brighton 20 25.6`, into a struct with `tim
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| Parse | 102.6 ns | 0 | 0 |
-| ParseWithoutTime | 67.2 ns | 0 | 0 |
-| ParseRE | 344.9 ns | 192 | 2 |
-| ParseREWithoutTime | 270.4 ns | 281 | 6 |
-| ParseNginx | 457.7 ns | 16 | 1 |
+| Parse | 101.7 ns | 0 | 0 |
+| ParseWithoutTime | 66.6 ns | 0 | 0 |
+| ParseRE | 342.2 ns | 192 | 2 |
+| ParseREWithoutTime | 268.0 ns | 281 | 6 |
+| ParseNginx | 457.4 ns | 16 | 1 |
 
 `hunkee_bench_test.go` and `bench_extended_test.go` also measure field count, field types, line length and concurrent parsers.
 
