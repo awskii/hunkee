@@ -5,7 +5,7 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/awskii/hunkee)](https://goreportcard.com/report/github.com/awskii/hunkee)
 [![License: MIT](https://img.shields.io/github/license/awskii/hunkee)](LICENSE)
 
-Parse log lines into Go structs with a format string, without regular expressions. Lines with string, number and time fields parse with zero allocations.
+Parse log lines into Go structs with a format string, without regular expressions. Lines with string, number and UTC time fields parse with zero allocations.
 
 Give the parser a format string, a line and the struct to fill.
 
