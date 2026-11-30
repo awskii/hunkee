@@ -1,12 +1,17 @@
 # hunkee
 
-[![GoDoc](https://godoc.org/github.com/awskii/hunkee?status.svg)](https://godoc.org/github.com/awskii/hunkee)
+[![Go Reference](https://pkg.go.dev/badge/github.com/awskii/hunkee.svg)](https://pkg.go.dev/github.com/awskii/hunkee)
+[![Go](https://github.com/awskii/hunkee/actions/workflows/go.yml/badge.svg)](https://github.com/awskii/hunkee/actions/workflows/go.yml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/awskii/hunkee)](https://goreportcard.com/report/github.com/awskii/hunkee)
-[![License: MIT](https://img.shields.io/github/license/mashape/apistatus.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/github/license/awskii/hunkee)](LICENSE)
 
-Convenient way to parse logs
+Parse log lines into Go structs with a format string, without regular expressions. Lines with string, number and UTC time fields parse with zero allocations.
 
-All you need to parse log file - add "format stirng" and provide line to parse and structure to parse into.
+Give the parser a format string, a line and the struct to fill.
+
+```
+go get github.com/awskii/hunkee
+```
 
 You can specify raw field, which will be filled with raw value (string) of token.
 Simple:
@@ -25,15 +30,16 @@ Note that dots in tags are not supported. Embedded structs are not supported too
 ## Supported types
 * int, int8, int16, int32, int64
 * uint, uint8, uint16, uint32, uint64
+* float32, float64
 * bool
 * string
 * time.Time (with layout and timezone parsing)
-* time.Duration
+* time.Duration (a Go duration such as `1.5s`, or integer nanoseconds)
 * net.IP
-* url.URL
+* url.URL, *url.URL
 
 ## Usage
-Take a glance on that example (same at example/main.go):
+Example:
 ```go
 // define your structure with needed field. Notice that you can set *_raw fields, which will be
 // filled by raw value
@@ -101,16 +107,19 @@ fmt.Printf("%#v\n", s)
 Note that all concurrency dispatch is lying on your shoulders.
 
 ## Benchmarks
-```
-goos: linux
-goarch: amd64
-pkg: github.com/awskii/hunkee
-BenchmarkParse-4                	 1000000	      1061 ns/op	      32 B/op	       1 allocs/op
-BenchmarkParseWithoutTime-4     	 5000000	       406 ns/op	       0 B/op	       0 allocs/op
-BenchmarkParseRE-4              	 1000000	      2192 ns/op	     448 B/op	       6 allocs/op
-BenchmarkParseREWithoutTime-4   	 1000000	      1246 ns/op	     256 B/op	       4 allocs/op
-```
+
+One line, `2018-07-28T21:10:45Z 17522 Brighton 20 25.6`, into a struct with `time.Time`, `uint16`, `string`, `uint8` and `float32` fields. `ParseRE` fills the same struct with `regexp.FindStringSubmatch` and `strconv`. `ParseNginx` parses the line from the Usage example: `"` as the token separator, raw fields, a custom time layout. Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs.
+
+| Benchmark | time/op | B/op | allocs/op |
+|---|---|---|---|
+| Parse | 101.7 ns | 0 | 0 |
+| ParseWithoutTime | 66.6 ns | 0 | 0 |
+| ParseRE | 342.2 ns | 192 | 2 |
+| ParseREWithoutTime | 268.0 ns | 281 | 6 |
+| ParseNginx | 457.4 ns | 16 | 1 |
+
+`hunkee_bench_test.go` and `bench_extended_test.go` also measure field count, field types, line length and concurrent parsers.
 
 ## Don't be an enemy of yourself
-If you passing an unsupported interface or structure, dont't start an issue about something goes wrong.
-If you create structure with raw field of any other type than string, don't be confused.
+If you pass an unsupported interface or structure, don't open an issue about something going wrong.
+If you create a structure with a raw field of any type other than string, don't be confused.

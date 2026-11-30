@@ -23,10 +23,7 @@ func (p *Parser) parseLine(line string, dest interface{}) (err error) {
 	var (
 		offset  int
 		lineLen = len(line)
-		w       = p.mapper.aquireWorker()
 	)
-
-	defer w.free()
 
 	if debug {
 		log.Printf("Entry: %q Len: %d\n", line, len(line))
@@ -41,7 +38,7 @@ func (p *Parser) parseLine(line string, dest interface{}) (err error) {
 	}
 
 	destination := reflect.Indirect(reflect.ValueOf(dest))
-	for field := w.first(); field != nil; field = w.next() {
+	for _, field := range p.mapper.seq {
 		var token string
 
 		if offset < 0 {
@@ -71,7 +68,7 @@ func (p *Parser) parseLine(line string, dest interface{}) (err error) {
 			continue
 		}
 
-		token = strings.Trim(strings.TrimSpace(token), string(p.mapper.tokenSep))
+		token = strings.Trim(strings.TrimSpace(token), p.mapper.sepCutset)
 
 		if debug {
 			log.Printf("Field: %q Token: %q Pos:[%d:%d] HasRaw: %t TimeOption: %#+v\n",

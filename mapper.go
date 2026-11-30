@@ -14,14 +14,14 @@ import (
 // mapper knows which field associated with tag,
 // current position and token sequence
 type mapper struct {
-	// no mutexes because we write to fields and tokenSeq
+	// no mutexes because we write to fields and seq
 	// only once when building up structure
 	fields       map[string]*field
-	tokensSeq    []string
-	tokenSep     byte   // byte which stead before and right after each token
+	seq          []*field
+	tokenSep     byte // byte which stead before and right after each token
+	sepCutset    string
 	comPrefix    string // skip line if line has such prefix
 	prefixActive bool   // if false, prefix check will be disabled
-	workerPool   *pool
 }
 
 type fieldType int
@@ -48,7 +48,8 @@ type field struct {
 	reflectValue reflect.Value
 	name         string // field key
 	hasRaw       bool   // signals that corresponded field has raw field too
-	position     int    // numeric position of token in format string
+	raw          *field
+	position     int // numeric position of token in format string
 	timeOptions  *TimeOption
 }
 
@@ -85,56 +86,41 @@ func initMapper(format string, to interface{}) (*mapper, error) {
 		fields[tokens[i].name].name = tokens[i].name
 	}
 
-	return &mapper{
-		fields:     fields,
-		tokensSeq:  tokenSeq,
-		workerPool: initPool(10),
-	}, nil
-}
-
-func (m *mapper) aquireWorker() *worker {
-	return m.workerPool.get(m)
-}
-
-func (m *mapper) gainWorkers(upTo int) {
-	final := upTo - m.workerPool.size
-	for i := 0; i < final; i++ {
-		m.workerPool.free <- new(worker)
+	m := &mapper{
+		fields:    fields,
+		seq:       make([]*field, len(tokenSeq)),
+		sepCutset: "\x00",
 	}
-	m.workerPool.size = upTo
+	for i, tag := range tokenSeq {
+		f := fields[tag]
+		f.raw = fields[tag+"_raw"]
+		m.seq[i] = f
+	}
+	return m, nil
 }
 
 // raw returns raw field of passed in arg
-func (m *mapper) raw(normal *field) *field {
-	f, ok := m.fields[normal.name+"_raw"]
-	if !ok {
-		return nil
+
+var (
+	timeType     = reflect.TypeOf(time.Time{})
+	durationType = reflect.TypeOf(time.Duration(0))
+	ipType       = reflect.TypeOf(net.IP{})
+	urlType      = reflect.TypeOf(url.URL{})
+	urlPtrType   = reflect.TypeOf(&url.URL{})
+)
+
+func determineType(t reflect.Type) fieldType {
+	switch t {
+	case timeType:
+		return typeTime
+	case durationType:
+		return typeDuration
+	case ipType:
+		return typeIP
+	case urlType, urlPtrType:
+		return typeURL
 	}
-	return f
-}
-
-func (m *mapper) getField(tag string) *field {
-	return m.fields[tag]
-}
-
-func (m *mapper) writeField(tag string, f *field) {
-	m.fields[tag] = f
-}
-
-func determineType(v interface{}) (ftype fieldType) {
-	switch v.(type) {
-	case time.Time:
-		ftype = typeTime
-	case time.Duration:
-		ftype = typeDuration
-	case net.IP:
-		ftype = typeIP
-	case url.URL, *url.URL:
-		ftype = typeURL
-	default:
-		ftype = -1
-	}
-	return
+	return -1
 }
 
 func extractFieldsOnTags(arg interface{}) (map[string]*field, error) {
@@ -167,21 +153,18 @@ func extractFieldsOnTags(arg interface{}) (map[string]*field, error) {
 		}
 
 		// Check if field already indexed
-		if _, ok := index[tag]; ok {
-			index[tag].index = f.Index
-		} else {
-			ftype := determineType(val.Interface())
-			index[tag] = &field{
-				index:        f.Index,
-				ftype:        ftype,
-				reflectValue: val,
-				reflectType:  f.Type,
-				reflectKind:  f.Type.Kind(),
-			}
-
-			if ftype == typeTime {
-				index[tag].timeOptions = DefaultTimeOptions()
-			}
+		fl, ok := index[tag]
+		if !ok {
+			fl = &field{}
+			index[tag] = fl
+		}
+		fl.index = f.Index
+		fl.ftype = determineType(f.Type)
+		fl.reflectValue = val
+		fl.reflectType = f.Type
+		fl.reflectKind = f.Type.Kind()
+		if fl.ftype == typeTime && fl.timeOptions == nil {
+			fl.timeOptions = DefaultTimeOptions()
 		}
 
 		// Set .hasRaw flag to normal (non-raw) tag
