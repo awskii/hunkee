@@ -165,18 +165,7 @@ func TestParseLineWithEscape(t *testing.T) {
 }
 
 func TestParseLineReal(t *testing.T) {
-	var s nginxEntry[net.IP]
-	p, err := NewParser(nginxFormat, &s)
-	if err != nil {
-		t.Errorf("unexpected error: :%s", err)
-	}
-
-	p.SetTokenSeparator('"')
-	p.SetTimeLayout("time_local", "[02/Jan/2006:15:04:05 -0700]")
-
-	if err = p.ParseLine(nginxLine, &s); err != nil {
-		t.Error(err)
-	}
+	_, s := nginxParser[net.IP](t)
 	if !s.RemoteIP.Equal(net.IPv4(62, 149, 10, 131)) {
 		t.Error("reomte_addr did not parsed properly")
 	}

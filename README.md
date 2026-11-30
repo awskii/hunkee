@@ -36,7 +36,7 @@ Note that dots in tags are not supported. Embedded structs are not supported too
 * time.Time (with layout and timezone parsing)
 * time.Duration (a Go duration such as `1.5s`, or integer nanoseconds)
 * net.IP
-* netip.Addr (an empty token gives the zero `Addr`; an address that does not parse is an error)
+* netip.Addr (an empty token gives the zero `Addr`, `-` leaves the field unchanged, and an address that does not parse is an error)
 * url.URL, *url.URL
 
 ## Usage
