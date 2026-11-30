@@ -16,7 +16,7 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 		return fmt.Errorf("type %+v is not supported", field)
 	}
 	v := final.Field(field.index[0])
-	if v.Kind() == reflect.Ptr && v.IsNil() {
+	if v.Kind() == reflect.Pointer && v.IsNil() {
 		// Allocate memory
 		v.Set(reflect.New(deref(v.Type())))
 	}
@@ -162,7 +162,7 @@ func parseStringToStruct(v reflect.Value, token string, field *field) (err error
 		if err != nil {
 			return err
 		}
-		if v.Kind() == reflect.Ptr {
+		if v.Kind() == reflect.Pointer {
 			*v.Addr().Interface().(**url.URL) = u
 		} else {
 			*v.Addr().Interface().(*url.URL) = *u

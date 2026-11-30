@@ -127,7 +127,7 @@ func extractFieldsOnTags(arg interface{}) (map[string]*field, error) {
 	v := reflect.ValueOf(arg)
 
 	// Maybe it's a pointer to struct - get it's value
-	if v.Kind() == reflect.Ptr {
+	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
 	}
 
