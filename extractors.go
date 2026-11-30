@@ -5,6 +5,7 @@ import (
 	"log"
 	"reflect"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -68,7 +69,7 @@ func (p *Parser) parseLine(line string, dest interface{}) (err error) {
 			continue
 		}
 
-		token = strings.Trim(strings.TrimSpace(token), p.mapper.sepCutset)
+		token = trimToken(token, p.mapper.tokenSep)
 
 		if debug {
 			log.Printf("Field: %q Token: %q Pos:[%d:%d] HasRaw: %t TimeOption: %#+v\n",
@@ -107,4 +108,19 @@ func deref(t reflect.Type) reflect.Type {
 		t = t.Elem()
 	}
 	return t
+}
+
+func trimToken(s string, sep byte) string {
+	if sep < utf8.RuneSelf {
+		s = strings.TrimSpace(s)
+	} else {
+		s = strings.Trim(s, " \t\n\v\f\r")
+	}
+	for len(s) > 0 && s[0] == sep {
+		s = s[1:]
+	}
+	for len(s) > 0 && s[len(s)-1] == sep {
+		s = s[:len(s)-1]
+	}
+	return s
 }

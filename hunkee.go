@@ -115,7 +115,6 @@ func (p *Parser) SetWorkersAmount(amount int) {
 // The token separator here is '"'.
 func (p *Parser) SetTokenSeparator(sep byte) {
 	p.mapper.tokenSep = sep
-	p.mapper.sepCutset = string(rune(sep))
 }
 
 func DefaultTimeOptions() *TimeOption {

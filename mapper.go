@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/netip"
 	"net/url"
 	"reflect"
 	"time"
@@ -18,8 +19,7 @@ type mapper struct {
 	// only once when building up structure
 	fields       map[string]*field
 	seq          []*field
-	tokenSep     byte // byte which stead before and right after each token
-	sepCutset    string
+	tokenSep     byte   // byte which stead before and right after each token
 	comPrefix    string // skip line if line has such prefix
 	prefixActive bool   // if false, prefix check will be disabled
 }
@@ -37,6 +37,7 @@ const (
 	typeDuration
 	typeURL
 	typeTime
+	typeAddr
 )
 
 // field represents structure field
@@ -87,9 +88,8 @@ func initMapper(format string, to interface{}) (*mapper, error) {
 	}
 
 	m := &mapper{
-		fields:    fields,
-		seq:       make([]*field, len(tokenSeq)),
-		sepCutset: "\x00",
+		fields: fields,
+		seq:    make([]*field, len(tokenSeq)),
 	}
 	for i, tag := range tokenSeq {
 		f := fields[tag]
@@ -107,6 +107,7 @@ var (
 	ipType       = reflect.TypeOf(net.IP{})
 	urlType      = reflect.TypeOf(url.URL{})
 	urlPtrType   = reflect.TypeOf(&url.URL{})
+	addrType     = reflect.TypeOf(netip.Addr{})
 )
 
 func determineType(t reflect.Type) fieldType {
@@ -119,6 +120,8 @@ func determineType(t reflect.Type) fieldType {
 		return typeIP
 	case urlType, urlPtrType:
 		return typeURL
+	case addrType:
+		return typeAddr
 	}
 	return -1
 }
