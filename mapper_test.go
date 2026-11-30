@@ -40,8 +40,8 @@ func TestInitMapper(t *testing.T) {
 			Dur         time.Duration `hunk:"dur"`
 			ExplicitURL url.URL       `hunk:"explicit_url"`
 			IP          net.Addr      `hunk:"ip"`
-			ignoreIt    bool          `hunk:"ignore_it"`
-			failWithIt  []byte        `hunk:"fail_with_it"`
+			_           bool          `hunk:"ignore_it"`
+			_           []byte        `hunk:"fail_with_it"`
 		}
 
 		embed struct {
@@ -156,7 +156,7 @@ func TestExtractNames(t *testing.T) {
 
 	// case IC
 	expErr = "unsupported symbol"
-	p, err = extractNames(ic)
+	_, err = extractNames(ic)
 	if err == nil || !strings.Contains(err.Error(), expErr) {
 		t.Fatalf("%q - expected error %q, have %q", ic, expErr+"..", err)
 	}
@@ -177,8 +177,8 @@ func TestExtractFieldsOnTags(t *testing.T) {
 			Dur           time.Duration `hunk:"dur"`
 			ExplicitURL   url.URL       `hunk:"explicit_url"`
 			IP            net.Addr      `hunk:"ip"`
-			ignoreIt      bool          `hunk:"ignore_it"`
-			failWithIt    []byte        `hunk:"fail_with_it"`
+			_             bool          `hunk:"ignore_it"`
+			_             []byte        `hunk:"fail_with_it"`
 			FailWithItToo []byte        `hunk:"Fail_with_it_too"`
 		}
 

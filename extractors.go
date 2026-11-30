@@ -103,7 +103,7 @@ func findNextSep(line string, start int, sep byte) int {
 
 // deref is Indirect for reflect.Types
 func deref(t reflect.Type) reflect.Type {
-	if t.Kind() == reflect.Ptr {
+	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 	return t

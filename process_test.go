@@ -206,7 +206,6 @@ func TestParseStringToStructTime(t *testing.T) {
 		t.Errorf("parsed and source time not matched: %s != %s", now, tim)
 	}
 
-	now = time.Now()
 	err = parseStringToStruct(reflect.ValueOf(&tim).Elem(), "ggwp2018", f)
 	if err == nil {
 		t.Error("expected parsing error, got nil")
@@ -222,7 +221,6 @@ func TestParseStringToStructTime(t *testing.T) {
 		t.Errorf("parsed and source time not matched: %s != %s", now, tim)
 	}
 
-	now = time.Now()
 	err = parseStringToStruct(reflect.ValueOf(&tim).Elem(), "wp2018gg", f)
 	if err == nil {
 		t.Error(err)
@@ -296,8 +294,8 @@ func TestProcessFieldInt(t *testing.T) {
 	}
 
 	var (
-		i  int64  = 924
-		is string = fmt.Sprintf("%d", i)
+		i  int64 = 924
+		is       = fmt.Sprintf("%d", i)
 	)
 
 	err = m.processField(m.fields["i"], reflect.Indirect(reflect.ValueOf(s)), is)

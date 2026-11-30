@@ -17,7 +17,6 @@ type Beach struct {
 }
 
 var (
-	parser     *Parser
 	bch        = new(Beach)
 	timeLayout = time.RFC3339
 	format     = ":time :id :name :lo_ac :temp"
