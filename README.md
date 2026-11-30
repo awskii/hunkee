@@ -110,15 +110,16 @@ Note that all concurrency dispatch is lying on your shoulders.
 
 ## Benchmarks
 
-One line, `2018-07-28T21:10:45Z 17522 Brighton 20 25.6`, into a struct with `time.Time`, `uint16`, `string`, `uint8` and `float32` fields. `ParseRE` fills the same struct with `regexp.FindStringSubmatch` and `strconv`. `ParseNginx` parses the line from the Usage example: `"` as the token separator, raw fields, a custom time layout. Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs.
+One line, `2018-07-28T21:10:45Z 17522 Brighton 20 25.6`, into a struct with `time.Time`, `uint16`, `string`, `uint8` and `float32` fields. `ParseRE` fills the same struct with `regexp.FindStringSubmatch` and `strconv`. `ParseNginx` parses the line from the Usage example: `"` as the token separator, raw fields, a custom time layout, and the address field as `net.IP`. `ParseNginxAddr` is the same with the address field as `netip.Addr`. Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs.
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| Parse | 101.7 ns | 0 | 0 |
-| ParseWithoutTime | 66.6 ns | 0 | 0 |
-| ParseRE | 342.2 ns | 192 | 2 |
-| ParseREWithoutTime | 268.0 ns | 281 | 6 |
-| ParseNginx | 457.4 ns | 16 | 1 |
+| Parse | 103.3 ns | 0 | 0 |
+| ParseWithoutTime | 67.0 ns | 0 | 0 |
+| ParseRE | 342.6 ns | 192 | 2 |
+| ParseREWithoutTime | 266.8 ns | 281 | 6 |
+| ParseNginx | 467.0 ns | 16 | 1 |
+| ParseNginxAddr | 463.9 ns | 0 | 0 |
 
 `hunkee_bench_test.go` and `bench_extended_test.go` also measure field count, field types, line length and concurrent parsers.
 
