@@ -2,14 +2,15 @@ package hunkee
 
 import (
 	"net"
+	"net/netip"
 	"testing"
 	"time"
 )
 
-type nginxEntry struct {
+type nginxEntry[IP net.IP | netip.Addr] struct {
 	ParsedAtTimestamp          time.Time `hunk:"date"`
 	RemoteUser                 string    `hunk:"remote_user"`
-	RemoteIP                   net.IP    `hunk:"remote_addr"`
+	RemoteIP                   IP        `hunk:"remote_addr"`
 	RemoteIPRaw                string    `hunk:"remote_addr_raw"`
 	GeoIPCountryCode           string    `hunk:"geoip_country_code"`
 	GeoIPCity                  string    `hunk:"geoip_city"`
@@ -50,21 +51,34 @@ const (
 	nginxLine = `"62.149.10.131" "-" "-" "[04/Jan/2018:19:15:39 +0000]" "GET /dino.jpg HTTP/1.1" "200" "207402" "" "saelmon" "207957" "-" "https" "di.gcdn.co" "0.000" "-" "88" "-" "[gn]" "HIT" "-" "-" "777" "1337" "-" "-" "UA" "-" "shield_no"`
 )
 
-func BenchmarkParseNginx(b *testing.B) {
-	var s nginxEntry
+func nginxParser[IP net.IP | netip.Addr](tb testing.TB) (*Parser, *nginxEntry[IP]) {
+	var s nginxEntry[IP]
 	p, err := NewParser(nginxFormat, &s)
 	if err != nil {
-		b.Fatal(err)
+		tb.Fatal(err)
 	}
 	p.SetTokenSeparator('"')
 	p.SetTimeLayout("time_local", "[02/Jan/2006:15:04:05 -0700]")
 	if err := p.ParseLine(nginxLine, &s); err != nil {
-		b.Fatal(err)
+		tb.Fatal(err)
 	}
+	return p, &s
+}
+
+func benchNginx[IP net.IP | netip.Addr](b *testing.B) {
+	p, s := nginxParser[IP](b)
 	b.ReportAllocs()
 	for b.Loop() {
-		if err := p.ParseLine(nginxLine, &s); err != nil {
+		if err := p.ParseLine(nginxLine, s); err != nil {
 			b.Fatal(err)
 		}
 	}
+}
+
+func BenchmarkParseNginx(b *testing.B) {
+	benchNginx[net.IP](b)
+}
+
+func BenchmarkParseNginxAddr(b *testing.B) {
+	benchNginx[netip.Addr](b)
 }

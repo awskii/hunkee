@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/netip"
 	"net/url"
 	"reflect"
 	"time"
@@ -37,6 +38,7 @@ const (
 	typeDuration
 	typeURL
 	typeTime
+	typeAddr
 )
 
 // field represents structure field
@@ -107,6 +109,7 @@ var (
 	ipType       = reflect.TypeOf(net.IP{})
 	urlType      = reflect.TypeOf(url.URL{})
 	urlPtrType   = reflect.TypeOf(&url.URL{})
+	addrType     = reflect.TypeOf(netip.Addr{})
 )
 
 func determineType(t reflect.Type) fieldType {
@@ -119,6 +122,8 @@ func determineType(t reflect.Type) fieldType {
 		return typeIP
 	case urlType, urlPtrType:
 		return typeURL
+	case addrType:
+		return typeAddr
 	}
 	return -1
 }

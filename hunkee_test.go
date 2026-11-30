@@ -165,7 +165,7 @@ func TestParseLineWithEscape(t *testing.T) {
 }
 
 func TestParseLineReal(t *testing.T) {
-	var s nginxEntry
+	var s nginxEntry[net.IP]
 	p, err := NewParser(nginxFormat, &s)
 	if err != nil {
 		t.Errorf("unexpected error: :%s", err)

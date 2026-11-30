@@ -1,7 +1,9 @@
 package hunkee
 
 import (
+	"net/netip"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 )
@@ -103,5 +105,35 @@ func TestParseLineRawOnlyField(t *testing.T) {
 	}
 	if err := p.ParseLine("5", &s); err == nil {
 		t.Fatal("expected an error for a tag with only a raw field")
+	}
+}
+
+func TestParseLineNetipAddr(t *testing.T) {
+	t.Parallel()
+
+	var s struct {
+		A    netip.Addr `hunk:"a"`
+		ARaw string     `hunk:"a_raw"`
+		N    int        `hunk:"n"`
+	}
+	p, err := NewParser(":a :n", &s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tok := range []string{"62.149.10.131", "2001:db8::1", "fe80::1%eth0", "::ffff:1.2.3.4"} {
+		if err := p.ParseLine(tok+" 1", &s); err != nil || s.A != netip.MustParseAddr(tok) || s.ARaw != tok {
+			t.Fatalf("ParseLine(%q) = %v, A %v, raw %q", tok, err, s.A, s.ARaw)
+		}
+	}
+	if err := p.ParseLine("- 2", &s); err != nil || s.A != netip.MustParseAddr("::ffff:1.2.3.4") || s.N != 2 {
+		t.Fatalf(`ParseLine("- 2") = %v, A %v, want the previous address kept`, err, s.A)
+	}
+	if err := p.ParseLine("1.2.3 3", &s); err == nil || !strings.Contains(err.Error(), "field: a parse:") {
+		t.Fatalf("bad address: got %v, want a field parse error", err)
+	}
+
+	p.SetTokenSeparator('"')
+	if err := p.ParseLine(`"" "4"`, &s); err != nil || s.A.IsValid() || s.N != 4 {
+		t.Fatalf("empty token: got %v, A %v, want the zero Addr", err, s.A)
 	}
 }

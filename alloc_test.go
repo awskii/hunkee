@@ -3,6 +3,7 @@
 package hunkee
 
 import (
+	"net/netip"
 	"testing"
 	"time"
 )
@@ -23,7 +24,9 @@ func TestParseLineAllocs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	np, ns := nginxParser[netip.Addr](t)
 	for name, f := range map[string]func(){
+		"nginx line with a netip.Addr field": func() { _ = np.ParseLine(nginxLine, ns) },
 		"string, number and UTC time fields": func() { _ = p.ParseLine(entry, &s) },
 		"raw string field":                   func() { _ = pr.ParseLine("17 Brighton", &r) },
 	} {

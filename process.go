@@ -3,6 +3,7 @@ package hunkee
 import (
 	"fmt"
 	"net"
+	"net/netip"
 	"net/url"
 	"reflect"
 	"strconv"
@@ -39,7 +40,7 @@ func (m *mapper) processField(field *field, final reflect.Value, token string) e
 	}
 
 	switch field.ftype {
-	case typeDuration, typeTime, typeURL:
+	case typeDuration, typeTime, typeURL, typeAddr:
 		if field.ftype == typeDuration && token == "" {
 			v.SetInt(0)
 			return nil
@@ -138,7 +139,7 @@ func parseFloat(kind reflect.Kind, token string) (float64, error) {
 }
 
 // parseStringToStruct gets token and parses it into
-// net.Addr, time.Time, time.Duration, url.URL
+// net.Addr, netip.Addr, time.Time, time.Duration, url.URL
 func parseStringToStruct(v reflect.Value, token string, field *field) (err error) {
 	switch field.ftype {
 	case typeTime:
@@ -177,6 +178,14 @@ func parseStringToStruct(v reflect.Value, token string, field *field) (err error
 			d = time.Duration(ns)
 		}
 		v.SetInt(int64(d))
+	case typeAddr:
+		var a netip.Addr
+		if token != "" {
+			if a, err = netip.ParseAddr(token); err != nil {
+				return err
+			}
+		}
+		*v.Addr().Interface().(*netip.Addr) = a
 	}
 	return nil
 }
