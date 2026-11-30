@@ -19,8 +19,7 @@ type mapper struct {
 	// only once when building up structure
 	fields       map[string]*field
 	seq          []*field
-	tokenSep     byte // byte which stead before and right after each token
-	sepCutset    string
+	tokenSep     byte   // byte which stead before and right after each token
 	comPrefix    string // skip line if line has such prefix
 	prefixActive bool   // if false, prefix check will be disabled
 }
@@ -89,9 +88,8 @@ func initMapper(format string, to interface{}) (*mapper, error) {
 	}
 
 	m := &mapper{
-		fields:    fields,
-		seq:       make([]*field, len(tokenSeq)),
-		sepCutset: "\x00",
+		fields: fields,
+		seq:    make([]*field, len(tokenSeq)),
 	}
 	for i, tag := range tokenSeq {
 		f := fields[tag]

@@ -213,3 +213,24 @@ func TestNewParserErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestTokenSeparatorTrim(t *testing.T) {
+	t.Parallel()
+
+	var s struct {
+		S string `hunk:"s"`
+		N int    `hunk:"n"`
+	}
+	p, err := NewParser(":s :n", &s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, sep := range []byte{'"', '|', 0x7f, 0x80, 0xc3, 0xff} {
+		p.SetTokenSeparator(sep)
+		q := string([]byte{sep})
+		line := q + "x" + q + " " + q + "7" + q
+		if err := p.ParseLine(line, &s); err != nil || s.S != "x" || s.N != 7 {
+			t.Errorf("separator %#x: ParseLine(%q) = %v, S %q, N %d, want x, 7", sep, line, err, s.S, s.N)
+		}
+	}
+}
