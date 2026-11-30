@@ -5,7 +5,7 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/awskii/hunkee)](https://goreportcard.com/report/github.com/awskii/hunkee)
 [![License: MIT](https://img.shields.io/github/license/awskii/hunkee)](LICENSE)
 
-Parse log lines into Go structs with a format string, without regular expressions. Lines with string, number, UTC time and `netip.Addr` fields parse with zero allocations.
+Parse log lines into Go structs with a format string, without regular expressions. Lines with string, number, UTC time and `netip.Addr` fields parse with zero allocations; an IPv6 zone new to the process, as in `fe80::1%eth9`, can allocate.
 
 Give the parser a format string, a line and the struct to fill.
 
