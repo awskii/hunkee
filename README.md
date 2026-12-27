@@ -27,6 +27,27 @@ You can use raw values to parse not supported types.
 
 Note that dots in tags are not supported. Embedded structs are not supported too.
 
+## Parsing multiple lines
+
+Pass a pointer to the slice so the parser can grow it. Each non-comment
+line gets a separate entry. If a line fails, the error includes its line
+number and the destination stays unchanged.
+
+```go
+type Entry struct {
+    ID int `hunk:"id"`
+}
+
+parser, err := hunkee.NewParser(":id", &Entry{})
+if err != nil {
+    return err
+}
+var entries []*Entry
+if err := parser.Parse([]string{"10", "# skipped", "20"}, &entries); err != nil {
+    return err
+}
+```
+
 ## Supported types
 * int, int8, int16, int32, int64
 * uint, uint8, uint16, uint32, uint64
