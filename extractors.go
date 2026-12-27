@@ -15,6 +15,10 @@ const (
 
 var debug bool
 
+func (p *Parser) isComment(line string) bool {
+	return p.mapper.prefixActive && strings.HasPrefix(line, p.mapper.comPrefix)
+}
+
 // parseLine processing one log line into structure
 func (p *Parser) parseLine(line string, dest interface{}) (err error) {
 	if line == "" || line == "\n" {
@@ -31,7 +35,7 @@ func (p *Parser) parseLine(line string, dest interface{}) (err error) {
 	}
 
 	// Check if line has commentary prefix. If so, skip
-	if p.mapper.prefixActive && strings.HasPrefix(line, p.mapper.comPrefix) {
+	if p.isComment(line) {
 		if debug {
 			log.Printf("Entry: %q skipped due to matched prefix %q", line, p.mapper.comPrefix)
 		}

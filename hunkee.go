@@ -2,6 +2,8 @@ package hunkee
 
 import (
 	"errors"
+	"fmt"
+	"reflect"
 	"time"
 )
 
@@ -21,8 +23,9 @@ var (
 )
 
 type Parser struct {
-	mapper *mapper
-	debug  bool
+	entryType reflect.Type
+	mapper    *mapper
+	debug     bool
 }
 
 func NewParser(format string, to interface{}) (*Parser, error) {
@@ -31,7 +34,8 @@ func NewParser(format string, to interface{}) (*Parser, error) {
 		return nil, err
 	}
 	p := &Parser{
-		mapper: mapper,
+		mapper:    mapper,
+		entryType: reflect.Indirect(reflect.ValueOf(to)).Type(),
 	}
 	p.SetCommentPrefix("#")
 	return p, nil
@@ -46,6 +50,33 @@ type TimeOption struct {
 // Returns ErrEmptyLine if passed empty string or string with only \n
 func (p *Parser) ParseLine(line string, to interface{}) error {
 	return p.parseLine(line, to)
+}
+
+// Parse appends one new entry per non-comment line to a pointer to a slice
+// of struct pointers (e.g. &entries where entries is []*Entry). The struct
+// type must match NewParser. On error the destination is unchanged.
+func (p *Parser) Parse(lines []string, to interface{}) error {
+	dst := reflect.ValueOf(to)
+	if p.entryType == nil || dst.Kind() != reflect.Pointer || dst.IsNil() ||
+		dst.Elem().Type() != reflect.SliceOf(reflect.PointerTo(p.entryType)) {
+		return fmt.Errorf("expected a non-nil pointer to a slice of pointers to %v", p.entryType)
+	}
+
+	entries := reflect.MakeSlice(dst.Elem().Type(), 0, len(lines))
+	for i, line := range lines {
+		if p.isComment(line) {
+			continue
+		}
+		entry := reflect.New(p.entryType)
+		if err := p.ParseLine(line, entry.Interface()); err != nil {
+			return fmt.Errorf("line %d: %w", i+1, err)
+		}
+		entries = reflect.Append(entries, entry)
+	}
+	if entries.Len() > 0 {
+		dst.Elem().Set(reflect.AppendSlice(dst.Elem(), entries))
+	}
+	return nil
 }
 
 // SetDebug makes hunkee more verbose
